@@ -1,9 +1,12 @@
 package com.toni.tiendaapi.service;
 
+import com.toni.tiendaapi.exceptions.ProductoException;
+import com.toni.tiendaapi.exceptions.ProductoNotFoundException;
 import com.toni.tiendaapi.model.Producto;
 
 
 import com.toni.tiendaapi.repository.ProductoRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 
@@ -24,13 +27,24 @@ public class ProductoServiceImpl implements ProductoService {
     }
 
     @Override
-    public boolean deleteById(long id) {
-        return productoRepository.deleteById(id);
+    public void deleteById(long id) {
+
+        boolean borrado= productoRepository.deleteById(id);
+        if(!borrado) {
+            throw new ProductoNotFoundException(id);
+        }
+
     }
 
     @Override
     public Producto findById(long id) {
-        return productoRepository.findById(id);
+        Producto producto = productoRepository.findById(id);
+        if (producto == null) {
+
+            throw new ProductoNotFoundException(id);
+        }
+
+        return producto;
     }
 
     @Override

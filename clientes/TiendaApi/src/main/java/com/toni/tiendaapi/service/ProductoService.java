@@ -8,7 +8,7 @@ public interface ProductoService {
 
     Producto save(Producto producto);
 
-    boolean deleteById(long id);
+    void deleteById(long id);
 
     Producto findById(long id);
 
