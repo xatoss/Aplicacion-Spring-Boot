@@ -2,6 +2,10 @@ package com.toni.tiendaapi.controller;
 
 import java.util.List;
 
+import com.toni.tiendaapi.dto.ProductoRequestDto;
+import com.toni.tiendaapi.dto.ProductoResponseDto;
+import com.toni.tiendaapi.dto.ProductoUpdateDto;
+import com.toni.tiendaapi.mapper.ProductoMapper;
 import com.toni.tiendaapi.model.Producto;
 import com.toni.tiendaapi.service.ProductoService;
 import org.springframework.http.HttpStatus;
@@ -11,91 +15,57 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 public class ProductosRestController {
     private final ProductoService productoService;
+    private final ProductoMapper productoMapper;
 
-    public ProductosRestController(ProductoService productoService) {
+    public ProductosRestController(ProductoService productoService, ProductoMapper productoMapper) {
         this.productoService = productoService;
+        this.productoMapper = productoMapper;
     }
 
     @GetMapping("/productos")
-    public ResponseEntity<List<Producto>> getAllProductos(@RequestParam(required = false) String categoria) {
+    public ResponseEntity<List<ProductoResponseDto>> getAllProductos(@RequestParam(required = false) String categoria) {
+
         if (categoria == null) {
-            return ResponseEntity.ok(productoService.findAll());
+            return ResponseEntity.ok(productoMapper.toResponse(productoService.findAll()));
         }
-        return ResponseEntity.ok(productoService.findByCategoria(categoria));
+        return ResponseEntity.ok(productoMapper.toResponse(productoService.findByCategoria(categoria)));
     }
 
     @GetMapping("/productos/{id}")
-    public ResponseEntity<Producto> getProductoPorId(@PathVariable long id) {
+    public ResponseEntity<ProductoResponseDto> getProductoPorId(@PathVariable long id) {
         Producto producto = productoService.findById(id);
 
-        return ResponseEntity.ok(producto);
+        return ResponseEntity.ok(productoMapper.toResponse(producto));
 
     }
 
+
     @PostMapping("/productos")
-    public ResponseEntity<Producto> saveProducto(@RequestBody Producto producto) {
-        Producto productoGuardado = productoService.save(producto);
+    public ResponseEntity<ProductoResponseDto> saveProducto(@RequestBody ProductoRequestDto dto) {
 
-        // 201 Created: se ha creado un recurso nuevo. Se devuelve el producto
-        // guardado para que el cliente conozca el id asignado por el servidor.
+        Producto productoGuardado = productoService.save(productoMapper.toModel(dto));
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(productoGuardado);
+        return ResponseEntity.status(HttpStatus.CREATED).body(productoMapper.toResponse(productoGuardado));
     }
 
     @PutMapping("/productos/{id}")
-    public ResponseEntity<Producto> updateProduct(@PathVariable long id, @RequestBody Producto producto) {
-        Producto productoExistente = productoService.findById(id);
+    public ResponseEntity<ProductoResponseDto> updateProduct(@PathVariable long id, @RequestBody ProductoRequestDto dto) {
+
+        Producto productoGuardado = productoService.update(id, productoMapper.toModel(dto));
 
 
-        producto.setId(id);
-        producto.setUuid(productoExistente.getUuid());
-        producto.setCreatedAt(productoExistente.getCreatedAt());
-        return ResponseEntity.ok(productoService.save(producto));
+        return ResponseEntity.ok(productoMapper.toResponse(productoGuardado));
 
 
     }
 
     @PatchMapping("/productos/{id}")
-    public ResponseEntity<Producto> modifyProducto(@PathVariable long id, @RequestBody Producto producto) {
+    public ResponseEntity<ProductoResponseDto> modifyProducto(@PathVariable long id, @RequestBody ProductoUpdateDto dto) {
         Producto productoExistente = productoService.findById(id);
-
-        // Actualización parcial: solo se copian al producto existente los campos
-        // que el cliente ha enviado (los no enviados llegan como null).
-
-        if (producto.getCategoria() != null) {
-
-            productoExistente.setCategoria(producto.getCategoria());
-        }
-        if (producto.getMarca() != null) {
-
-            productoExistente.setMarca(producto.getMarca());
-        }
-        if (producto.getModelo() != null) {
-
-            productoExistente.setModelo(producto.getModelo());
-        }
-        if (producto.getImagen() != null) {
-
-            productoExistente.setImagen(producto.getImagen());
-        }
-        if (producto.getDescripcion() != null) {
-
-            productoExistente.setDescripcion(producto.getDescripcion());
-        }
-        if (producto.getStock() != null) {
-
-            productoExistente.setStock(producto.getStock());
-        }
-
-        // precio es double y no puede ser null: si no se envía llega como 0.
-        // Como un precio real nunca es 0, se interpreta 0 como "no enviado".
-        if (producto.getPrecio() != 0) {
-
-            productoExistente.setPrecio(producto.getPrecio());
-        }
+        Producto productoModificado = productoMapper.updateModel(productoExistente, dto);
 
 
-        return ResponseEntity.ok(productoService.save(productoExistente));
+        return ResponseEntity.ok(productoMapper.toResponse(productoService.save(productoModificado)));
 
 
     }

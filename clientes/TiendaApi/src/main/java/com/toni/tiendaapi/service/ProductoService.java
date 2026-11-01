@@ -16,5 +16,6 @@ public interface ProductoService {
 
     List<Producto> findByCategoria(String categoria);
 
+    Producto update(long id, Producto producto);
 
 }
