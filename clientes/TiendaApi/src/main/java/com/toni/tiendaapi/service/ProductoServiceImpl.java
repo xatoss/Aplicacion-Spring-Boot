@@ -7,12 +7,21 @@ import com.toni.tiendaapi.model.Producto;
 
 import com.toni.tiendaapi.repository.ProductoRepository;
 
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 
 import java.util.List;
 
 @Service
+
+
+@CacheConfig(cacheNames = {"productos"})
+@Slf4j
 public class ProductoServiceImpl implements ProductoService {
 
     private final ProductoRepository productoRepository;
@@ -23,11 +32,13 @@ public class ProductoServiceImpl implements ProductoService {
 
 
     @Override
+    @CachePut(key = "#result.id")
     public Producto save(Producto producto) {
         return productoRepository.save(producto);
     }
 
     @Override
+    @CacheEvict(key = "#id")
     public void deleteById(long id) {
 
         boolean borrado = productoRepository.deleteById(id);
@@ -38,7 +49,9 @@ public class ProductoServiceImpl implements ProductoService {
     }
 
     @Override
+    @Cacheable(key = "#id")
     public Producto findById(long id) {
+        log.info("findById: buscando el producto {} en el repositorio", id);
         Producto producto = productoRepository.findById(id);
         if (producto == null) {
 
@@ -59,6 +72,7 @@ public class ProductoServiceImpl implements ProductoService {
     }
 
     @Override
+    @CachePut(key = "#result.id")
     public Producto update(long id, Producto producto) {
         Producto productoExistente = findById(id);
         producto.setId(id);
@@ -67,3 +81,5 @@ public class ProductoServiceImpl implements ProductoService {
         return save(producto);
     }
 }
+
+
