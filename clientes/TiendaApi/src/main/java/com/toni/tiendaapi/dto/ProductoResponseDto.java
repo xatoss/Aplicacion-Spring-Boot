@@ -11,7 +11,6 @@ import java.util.UUID;
 @NoArgsConstructor
 public class ProductoResponseDto {
 
-
     private Long id;
     private String marca;
     private String modelo;
