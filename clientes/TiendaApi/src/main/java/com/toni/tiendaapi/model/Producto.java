@@ -1,32 +1,65 @@
 package com.toni.tiendaapi.model;
 
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+
+@Entity
+@Table(name = "productos")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@EntityListeners(AuditingEntityListener.class)
 public class Producto {
-    private long id;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "marca", nullable = false, length = 50)
     private String marca;
+
+
+    @Column(name = "modelo", nullable = false, length = 50)
     private String modelo;
+
+
+    @Column(name = "descripcion", nullable = false, length = 250)
     private String descripcion;
+
+
+    @Column(name = "precio", nullable = false)
     private double precio;
+
+
+    @Column(name = "imagen", nullable = false, length = 250)
     private String imagen;
+
+    @Column(name = "categoria", nullable = false, length = 100)
     private String categoria;
 
-    // Integer (no int) para que pueda ser null: así PATCH distingue
-    // "stock no enviado" (null) de "stock puesto a 0" (producto agotado).
-    // No tiene valor por defecto a propósito, para que siga siendo null si no se envía.
+    @Column(name = "stock", nullable = false)
     private Integer stock;
-    private LocalDateTime createdAt = LocalDateTime.now();
-    private LocalDateTime updatedAt = LocalDateTime.now();
-    private UUID uuid= UUID.randomUUID() ;
 
+
+    @CreatedDate
+    @Column(name = "createdAt", updatable = false)
+    private LocalDateTime createdAt;
+
+    @LastModifiedDate
+    @Column(name = "updatedAt")
+    private LocalDateTime updatedAt;
+
+    @Column(unique = true)
+    private UUID uuid = UUID.randomUUID();
 
 
 }
