@@ -40,25 +40,19 @@ public class ProductoServiceImpl implements ProductoService {
     @Override
     @CacheEvict(key = "#id")
     public void deleteById(long id) {
-
-        boolean borrado = productoRepository.deleteById(id);
-        if (!borrado) {
+        if(!productoRepository.existsById(id)) {
             throw new ProductoNotFoundException(id);
         }
-
+        productoRepository.deleteById(id);
     }
 
     @Override
     @Cacheable(key = "#id")
     public Producto findById(long id) {
         log.info("findById: buscando el producto {} en el repositorio", id);
-        Producto producto = productoRepository.findById(id);
-        if (producto == null) {
+       return productoRepository.findById(id).orElseThrow(() -> new ProductoNotFoundException(id));
 
-            throw new ProductoNotFoundException(id);
-        }
 
-        return producto;
     }
 
     @Override
@@ -68,7 +62,7 @@ public class ProductoServiceImpl implements ProductoService {
 
     @Override
     public List<Producto> findByCategoria(String categoria) {
-        return productoRepository.findByCategoria(categoria);
+        return productoRepository.findByCategoriaIgnoreCase(categoria);
     }
 
     @Override
