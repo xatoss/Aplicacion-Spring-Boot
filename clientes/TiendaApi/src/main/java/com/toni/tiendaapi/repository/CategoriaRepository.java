@@ -15,7 +15,7 @@ public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
 
 
     @Modifying
-    @Query("UPDATE Categoria c SET c.isDeleted = true WHERE c.id = :id")
+    @Query("UPDATE Categoria c SET c.isDeleted = true, c.updatedAt = CURRENT_TIMESTAMP WHERE c.id = :id")
     void softDeleteById(@Param("id") Long id);
 
 
@@ -23,5 +23,7 @@ public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
 
 
     Optional<Categoria> findByIdAndIsDeletedFalse(Long id);
+
+    boolean existsByNombreIgnoreCase(String nombre);
 
 }
