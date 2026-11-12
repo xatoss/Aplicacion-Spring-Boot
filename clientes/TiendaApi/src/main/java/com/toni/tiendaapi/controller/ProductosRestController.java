@@ -1,21 +1,17 @@
 package com.toni.tiendaapi.controller;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import jakarta.validation.Valid;
 import com.toni.tiendaapi.dto.ProductoRequestDto;
 import com.toni.tiendaapi.dto.ProductoResponseDto;
 import com.toni.tiendaapi.dto.ProductoUpdateDto;
 import com.toni.tiendaapi.mapper.ProductoMapper;
 import com.toni.tiendaapi.model.Producto;
 import com.toni.tiendaapi.service.ProductoService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.FieldError;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 public class ProductosRestController {
@@ -28,7 +24,7 @@ public class ProductosRestController {
     }
 
     @GetMapping("/productos")
-    public ResponseEntity<List<ProductoResponseDto>> getAllProductos( @RequestParam(required = false) String categoria) {
+    public ResponseEntity<List<ProductoResponseDto>> getAllProductos(@RequestParam(required = false) String categoria) {
 
         if (categoria == null) {
             return ResponseEntity.ok(productoMapper.toResponse(productoService.findAll()));
@@ -54,7 +50,7 @@ public class ProductosRestController {
     }
 
     @PutMapping("/productos/{id}")
-    public ResponseEntity<ProductoResponseDto> updateProduct(  @PathVariable long id, @Valid @RequestBody ProductoRequestDto dto) {
+    public ResponseEntity<ProductoResponseDto> updateProduct(@PathVariable long id, @Valid @RequestBody ProductoRequestDto dto) {
 
         Producto productoGuardado = productoService.update(id, productoMapper.toModel(dto));
 
@@ -85,16 +81,6 @@ public class ProductosRestController {
     }
 
 
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public Map<String, String> handleValidationExceptions(
-            MethodArgumentNotValidException ex) {
-        Map<String, String> errors = new HashMap<>();
-        ex.getBindingResult().getAllErrors().forEach((error) -> {
-            String fieldName = ((FieldError) error).getField();
-            String errorMessage = error.getDefaultMessage();
-            errors.put(fieldName, errorMessage);
-        });
-        return errors;
-    }
+
+
 }
