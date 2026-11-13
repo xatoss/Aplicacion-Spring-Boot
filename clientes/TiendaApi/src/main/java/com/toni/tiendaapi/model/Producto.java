@@ -43,8 +43,9 @@ public class Producto {
     @Column(name = "imagen", nullable = false, length = 250)
     private String imagen;
 
-    @Column(name = "categoria", nullable = false, length = 100)
-    private String categoria;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "categoria_id", nullable = false)
+    private Categoria categoria;
 
     @Column(name = "stock", nullable = false)
     private Integer stock;

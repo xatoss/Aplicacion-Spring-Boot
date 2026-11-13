@@ -59,4 +59,9 @@ public class CategoriaServiceImpl implements CategoriaService {
         return categoriaRepository.save(categoriaExiste);
 
     }
+
+    @Override
+    public Categoria findByNombre(String nombre) {
+        return categoriaRepository.findByNombreIgnoreCaseAndIsDeletedFalse(nombre).orElseThrow(() -> new CategoriaNotFoundException(nombre));
+    }
 }

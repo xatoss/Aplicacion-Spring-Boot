@@ -16,5 +16,6 @@ public interface CategoriaService {
 
     Categoria update(Long id, Categoria categoria);
 
+    Categoria findByNombre(String nombre);
 
 }

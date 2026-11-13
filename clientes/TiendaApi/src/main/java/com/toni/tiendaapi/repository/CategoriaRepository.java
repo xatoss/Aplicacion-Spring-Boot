@@ -26,4 +26,5 @@ public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
 
     boolean existsByNombreIgnoreCase(String nombre);
 
+    Optional<Categoria> findByNombreIgnoreCaseAndIsDeletedFalse(String nombre);
 }

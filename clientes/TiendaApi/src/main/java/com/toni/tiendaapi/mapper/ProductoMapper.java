@@ -4,6 +4,7 @@ package com.toni.tiendaapi.mapper;
 import com.toni.tiendaapi.dto.ProductoRequestDto;
 import com.toni.tiendaapi.dto.ProductoResponseDto;
 import com.toni.tiendaapi.dto.ProductoUpdateDto;
+import com.toni.tiendaapi.model.Categoria;
 import com.toni.tiendaapi.model.Producto;
 import org.springframework.stereotype.Component;
 
@@ -21,7 +22,7 @@ public class ProductoMapper {
                 producto.getDescripcion(),
                 producto.getPrecio(),
                 producto.getImagen(),
-                producto.getCategoria(),
+                producto.getCategoria().getNombre(),
                 producto.getStock(),
                 producto.getUuid()
 
@@ -36,22 +37,28 @@ public class ProductoMapper {
     }
 
     public Producto toModel(ProductoRequestDto dto) {
+        Categoria categoria = new Categoria();
+        categoria.setNombre(dto.getCategoria());
         Producto producto = new Producto();
         producto.setMarca(dto.getMarca());
         producto.setModelo(dto.getModelo());
         producto.setDescripcion(dto.getDescripcion());
         producto.setPrecio(dto.getPrecio());
         producto.setImagen(dto.getImagen());
-        producto.setCategoria(dto.getCategoria());
+        producto.setCategoria(categoria);
         producto.setStock(dto.getStock());
 
         return producto;
     }
 
     public Producto updateModel(Producto producto, ProductoUpdateDto dto) {
+
+        Categoria categoria = new Categoria();
+        categoria.setNombre(dto.getCategoria());
+
         if (dto.getCategoria() != null) {
 
-            producto.setCategoria(dto.getCategoria());
+            producto.setCategoria(categoria);
         }
         if (dto.getMarca() != null) {
 
