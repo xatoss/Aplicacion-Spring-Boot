@@ -22,7 +22,7 @@ public class Cliente {
     private String apellidos;
     @Column
     private String category;
-    @Column
+    @Column(name = "limite_credito")
     private float limiteCredito;
     @Column(name = "fecha_creacion")
     @CreationTimestamp
