@@ -1,12 +1,12 @@
 package com.toni.tiendaapi.service;
 
 import com.toni.tiendaapi.model.Categoria;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface CategoriaService {
 
-    List<Categoria> findAll();
+    Page<Categoria> findAll(Pageable pageable);
 
     void deleteById(Long id);
 

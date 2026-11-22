@@ -2,15 +2,18 @@ package com.toni.tiendaapi.controller;
 
 import com.toni.tiendaapi.dto.CategoriaRequestDto;
 import com.toni.tiendaapi.dto.CategoriaResponseDto;
+import com.toni.tiendaapi.dto.PageResponseDto;
 import com.toni.tiendaapi.mapper.CategoriaMapper;
 import com.toni.tiendaapi.model.Categoria;
 import com.toni.tiendaapi.service.CategoriaService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RequestMapping("/categorias")
 @RestController
@@ -24,9 +27,19 @@ public class CategoriaController {
     }
 
     @GetMapping
-    public ResponseEntity<List<CategoriaResponseDto>> getAllCategorias() {
+    public ResponseEntity<PageResponseDto<CategoriaResponseDto>> getAllCategorias(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
 
-        return ResponseEntity.ok(categoriaMapper.toResponse(categoriaService.findAll()));
+    ) {
+
+        Sort sort = direction.equalsIgnoreCase(Sort.Direction.ASC.name()) ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        Page<Categoria> pageCategoria = categoriaService.findAll(pageable);
+        Page<CategoriaResponseDto> pageDto = pageCategoria.map(categoriaMapper::toResponse);
+        return ResponseEntity.ok(PageResponseDto.of(pageDto));
 
     }
 

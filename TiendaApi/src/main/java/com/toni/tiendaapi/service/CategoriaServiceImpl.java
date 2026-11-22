@@ -4,10 +4,10 @@ import com.toni.tiendaapi.exceptions.CategoriaConflictException;
 import com.toni.tiendaapi.exceptions.CategoriaNotFoundException;
 import com.toni.tiendaapi.model.Categoria;
 import com.toni.tiendaapi.repository.CategoriaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 public class CategoriaServiceImpl implements CategoriaService {
@@ -20,8 +20,8 @@ public class CategoriaServiceImpl implements CategoriaService {
     }
 
     @Override
-    public List<Categoria> findAll() {
-        return categoriaRepository.findByIsDeletedFalse();
+    public Page<Categoria> findAll(Pageable pageable) {
+        return categoriaRepository.findByIsDeletedFalse(pageable);
     }
 
     @Override
