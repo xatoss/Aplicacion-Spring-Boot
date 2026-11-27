@@ -15,6 +15,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Optional;
+
 @RequestMapping("/categorias")
 @RestController
 public class CategoriaController {
@@ -28,6 +30,7 @@ public class CategoriaController {
 
     @GetMapping
     public ResponseEntity<PageResponseDto<CategoriaResponseDto>> getAllCategorias(
+            @RequestParam Optional<String> nombre,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "id") String sortBy,
@@ -37,7 +40,7 @@ public class CategoriaController {
 
         Sort sort = direction.equalsIgnoreCase(Sort.Direction.ASC.name()) ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
         Pageable pageable = PageRequest.of(page, size, sort);
-        Page<Categoria> pageCategoria = categoriaService.findAll(pageable);
+        Page<Categoria> pageCategoria = categoriaService.findAll(nombre, pageable);
         Page<CategoriaResponseDto> pageDto = pageCategoria.map(categoriaMapper::toResponse);
         return ResponseEntity.ok(PageResponseDto.of(pageDto));
 

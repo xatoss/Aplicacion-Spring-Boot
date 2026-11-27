@@ -6,8 +6,11 @@ import com.toni.tiendaapi.model.Categoria;
 import com.toni.tiendaapi.repository.CategoriaRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
 
 @Service
 public class CategoriaServiceImpl implements CategoriaService {
@@ -20,8 +23,14 @@ public class CategoriaServiceImpl implements CategoriaService {
     }
 
     @Override
-    public Page<Categoria> findAll(Pageable pageable) {
-        return categoriaRepository.findByIsDeletedFalse(pageable);
+    public Page<Categoria> findAll(Optional<String> nombre, Pageable pageable) {
+        Specification<Categoria> specNoBorrada = (root, query, cb) -> cb.equal(root.get("isDeleted"), false);
+
+        Specification<Categoria> specNombre = (root, query, cb) ->
+                nombre.map(n -> cb.like(cb.lower(root.get("nombre")), "%" + n.toLowerCase() + "%"))
+                        .orElseGet(() -> cb.isTrue(cb.literal(true)));
+        Specification<Categoria> criterio = specNombre.and(specNoBorrada);
+        return categoriaRepository.findAll(criterio, pageable);
     }
 
     @Override
