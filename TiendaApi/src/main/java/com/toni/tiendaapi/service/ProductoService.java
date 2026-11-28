@@ -1,8 +1,10 @@
 package com.toni.tiendaapi.service;
 
 import com.toni.tiendaapi.model.Producto;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
-import java.util.List;
+import java.util.Optional;
 
 public interface ProductoService {
 
@@ -12,10 +14,9 @@ public interface ProductoService {
 
     Producto findById(long id);
 
-    List<Producto> findAll();
-
-    List<Producto> findByCategoria(String categoria);
 
     Producto update(long id, Producto producto);
+
+    Page<Producto> findAll(Optional<String> marca, Optional<String> categoria, Optional<Double> precioMax, Pageable pageable);
 
 }

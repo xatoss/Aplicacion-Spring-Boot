@@ -1,17 +1,19 @@
 package com.toni.tiendaapi.controller;
 
-import com.toni.tiendaapi.dto.ProductoRequestDto;
-import com.toni.tiendaapi.dto.ProductoResponseDto;
-import com.toni.tiendaapi.dto.ProductoUpdateDto;
+import com.toni.tiendaapi.dto.*;
 import com.toni.tiendaapi.mapper.ProductoMapper;
 import com.toni.tiendaapi.model.Producto;
 import com.toni.tiendaapi.service.ProductoService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import java.util.Optional;
 
 @RestController
 public class ProductosRestController {
@@ -24,13 +26,25 @@ public class ProductosRestController {
     }
 
     @GetMapping("/productos")
-    public ResponseEntity<List<ProductoResponseDto>> getAllProductos(@RequestParam(required = false) String categoria) {
+    public ResponseEntity<PageResponseDto<ProductoResponseDto>> getAllProductos(
+            @RequestParam Optional<String> marca,
+            @RequestParam Optional<String> categoria,
+            @RequestParam Optional<Double> precioMax,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
 
-        if (categoria == null) {
-            return ResponseEntity.ok(productoMapper.toResponse(productoService.findAll()));
-        }
-        return ResponseEntity.ok(productoMapper.toResponse(productoService.findByCategoria(categoria)));
+    ) {
+
+        Sort sort = direction.equalsIgnoreCase(Sort.Direction.ASC.name()) ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        Page<Producto> pageProductos = productoService.findAll(marca, categoria, precioMax, pageable);
+        Page<ProductoResponseDto> pageDto = pageProductos.map(productoMapper::toResponse);
+        return ResponseEntity.ok(PageResponseDto.of(pageDto));
+
     }
+
 
     @GetMapping("/productos/{id}")
     public ResponseEntity<ProductoResponseDto> getProductoPorId(@PathVariable long id) {
@@ -79,8 +93,6 @@ public class ProductosRestController {
         productoService.deleteById(id);
         return ResponseEntity.ok("Producto borrado correctamente");
     }
-
-
 
 
 }

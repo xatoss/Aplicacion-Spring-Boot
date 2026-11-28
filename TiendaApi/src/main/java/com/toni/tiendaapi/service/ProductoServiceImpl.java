@@ -9,9 +9,12 @@ import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.util.Optional;
 
 @Service
 
@@ -56,15 +59,6 @@ public class ProductoServiceImpl implements ProductoService {
 
     }
 
-    @Override
-    public List<Producto> findAll() {
-        return productoRepository.findAll();
-    }
-
-    @Override
-    public List<Producto> findByCategoria(String categoria) {
-        return productoRepository.findByCategoriaNombreIgnoreCase(categoria);
-    }
 
     @Override
     @CachePut(key = "#result.id")
@@ -74,6 +68,28 @@ public class ProductoServiceImpl implements ProductoService {
         producto.setUuid(productoExistente.getUuid());
         producto.setCreatedAt(productoExistente.getCreatedAt());
         return save(producto);
+    }
+
+    @Override
+    public Page<Producto> findAll(Optional<String> marca, Optional<String> categoria,
+                                  Optional<Double> precioMax, Pageable pageable) {
+
+
+        Specification<Producto> specMarca = (root, query, cb) ->
+                marca.map(m -> cb.like(cb.lower(root.get("marca")), "%" + m.toLowerCase() + "%"))
+                        .orElseGet(() -> cb.isTrue(cb.literal(true)));
+
+        Specification<Producto> specCategoria = (root, query, cb) ->
+                categoria.map(c -> cb.equal(cb.lower(root.join("categoria").get("nombre")), c.toLowerCase()))
+                        .orElseGet(() -> cb.isTrue(cb.literal(true)));
+
+        Specification<Producto> specPrecioMax = (root, query, cb) ->
+                precioMax.map(p -> cb.lessThanOrEqualTo(root.get("precio"), p))
+                        .orElseGet(() -> cb.isTrue(cb.literal(true)));
+
+        Specification<Producto> criterio = specMarca.and(specCategoria).and(specPrecioMax);
+
+        return productoRepository.findAll(criterio, pageable);
     }
 }
 
