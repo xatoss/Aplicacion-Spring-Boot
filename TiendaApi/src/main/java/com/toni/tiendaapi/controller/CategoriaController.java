@@ -6,14 +6,18 @@ import com.toni.tiendaapi.dto.PageResponseDto;
 import com.toni.tiendaapi.mapper.CategoriaMapper;
 import com.toni.tiendaapi.model.Categoria;
 import com.toni.tiendaapi.service.CategoriaService;
+import com.toni.tiendaapi.utils.PaginationLinksUtils;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.Optional;
 
@@ -23,9 +27,12 @@ public class CategoriaController {
     private final CategoriaService categoriaService;
     private final CategoriaMapper categoriaMapper;
 
-    public CategoriaController(CategoriaService categoriaService, CategoriaMapper categoriaMapper) {
+    private final PaginationLinksUtils paginationLinksUtils;
+
+    public CategoriaController(CategoriaService categoriaService, CategoriaMapper categoriaMapper, PaginationLinksUtils paginationLinksUtils) {
         this.categoriaService = categoriaService;
         this.categoriaMapper = categoriaMapper;
+        this.paginationLinksUtils = paginationLinksUtils;
     }
 
     @GetMapping
@@ -36,13 +43,22 @@ public class CategoriaController {
             @RequestParam(defaultValue = "id") String sortBy,
             @RequestParam(defaultValue = "asc") String direction
 
+
     ) {
 
         Sort sort = direction.equalsIgnoreCase(Sort.Direction.ASC.name()) ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
         Pageable pageable = PageRequest.of(page, size, sort);
         Page<Categoria> pageCategoria = categoriaService.findAll(nombre, pageable);
         Page<CategoriaResponseDto> pageDto = pageCategoria.map(categoriaMapper::toResponse);
-        return ResponseEntity.ok(PageResponseDto.of(pageDto));
+        UriComponentsBuilder uriBuilder = ServletUriComponentsBuilder.fromCurrentRequest();
+        String linkHeader = paginationLinksUtils.createLinkHeader(pageDto, uriBuilder);
+        ResponseEntity.BodyBuilder response = ResponseEntity.ok();
+
+        if (!linkHeader.isEmpty()) {
+            response.header(HttpHeaders.LINK, linkHeader);
+
+        }
+        return response.body(PageResponseDto.of(pageDto));
 
     }
 

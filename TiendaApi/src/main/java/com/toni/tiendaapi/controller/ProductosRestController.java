@@ -1,17 +1,24 @@
 package com.toni.tiendaapi.controller;
 
-import com.toni.tiendaapi.dto.*;
+import com.toni.tiendaapi.dto.PageResponseDto;
+import com.toni.tiendaapi.dto.ProductoRequestDto;
+import com.toni.tiendaapi.dto.ProductoResponseDto;
+import com.toni.tiendaapi.dto.ProductoUpdateDto;
 import com.toni.tiendaapi.mapper.ProductoMapper;
 import com.toni.tiendaapi.model.Producto;
 import com.toni.tiendaapi.service.ProductoService;
+import com.toni.tiendaapi.utils.PaginationLinksUtils;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.Optional;
 
@@ -19,10 +26,12 @@ import java.util.Optional;
 public class ProductosRestController {
     private final ProductoService productoService;
     private final ProductoMapper productoMapper;
+    private final PaginationLinksUtils paginationLinksUtils;
 
-    public ProductosRestController(ProductoService productoService, ProductoMapper productoMapper) {
+    public ProductosRestController(ProductoService productoService, ProductoMapper productoMapper, PaginationLinksUtils paginationLinksUtils) {
         this.productoService = productoService;
         this.productoMapper = productoMapper;
+        this.paginationLinksUtils = paginationLinksUtils;
     }
 
     @GetMapping("/productos")
@@ -41,7 +50,15 @@ public class ProductosRestController {
         Pageable pageable = PageRequest.of(page, size, sort);
         Page<Producto> pageProductos = productoService.findAll(marca, categoria, precioMax, pageable);
         Page<ProductoResponseDto> pageDto = pageProductos.map(productoMapper::toResponse);
-        return ResponseEntity.ok(PageResponseDto.of(pageDto));
+
+        UriComponentsBuilder uriBuilder = ServletUriComponentsBuilder.fromCurrentRequest();
+        String linkHeader = paginationLinksUtils.createLinkHeader(pageDto, uriBuilder);
+
+        ResponseEntity.BodyBuilder response = ResponseEntity.ok();
+        if (!linkHeader.isEmpty()) {
+            response.header(HttpHeaders.LINK, linkHeader);
+        }
+        return response.body(PageResponseDto.of(pageDto));
 
     }
 
