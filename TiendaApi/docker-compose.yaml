@@ -1,0 +1,16 @@
+
+
+services:
+  mongodb:                       # nombre del servicio (lo eliges tú)
+    image: mongo:8                   # imagen oficial de MongoDB, versión 8
+    container_name: tienda-mongo # nombre del contenedor (para reconocerlo en Docker Desktop)
+    ports:
+      - "27017:27017"                  # puerto de tu PC : puerto del contenedor (Mongo usa 27017)
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}   # usuario administrador
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}   # contraseña
+    volumes:
+      - mongo-data:/data/db      # volumen "mongo-data" montado donde Mongo guarda sus datos
+
+volumes:
+  mongo-data:                    # declaración del volumen (al final, al nivel de "services")
