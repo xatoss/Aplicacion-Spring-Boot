@@ -22,7 +22,7 @@ public class Pedido {
     @Id
     private String id;
     private Cliente cliente;
-    private List<LineaPedido> lineasPedidos;
+    private List<LineaPedido> lineasPedido;
     private Integer totalItems;
     private Double total;
     @CreatedDate
