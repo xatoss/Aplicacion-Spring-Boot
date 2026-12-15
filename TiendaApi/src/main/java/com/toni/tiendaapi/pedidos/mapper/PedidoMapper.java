@@ -54,9 +54,50 @@ public class PedidoMapper {
         return direccion;
     }
 
-    public PedidoRequestDto toResponse(Pedido pedido) {
-        return null;
+    public PedidoResponseDto toResponse(Pedido pedido) {
+
+        return new PedidoResponseDto(
+                pedido.getId(),
+                toDto(pedido.getCliente()),
+                pedido.getLineasPedido().stream().map(this::toDto).toList(),
+                pedido.getTotalItems(),
+                pedido.getTotal(),
+                pedido.getCreatedAt()
+
+        );
+
+    }
+
+    public LineaPedidoResponseDto toDto(LineaPedido lineaPedido) {
+
+        return new LineaPedidoResponseDto(
+                lineaPedido.getIdProducto(),
+                lineaPedido.getCantidad(),
+                lineaPedido.getPrecioProducto(),
+                lineaPedido.getTotal()
 
 
+        );
+    }
+
+    public ClienteDto toDto(Cliente cliente) {
+
+        return new ClienteDto(
+                cliente.getNombreCompleto(),
+                cliente.getEmail(),
+                cliente.getTelefono(),
+                toDto(cliente.getDireccion())
+        );
+    }
+
+    public DireccionDto toDto(Direccion direccion) {
+        return new DireccionDto(
+                direccion.getCalle(),
+                direccion.getNumero(),
+                direccion.getCiudad(),
+                direccion.getProvincia(),
+                direccion.getPais(),
+                direccion.getCodigoPostal()
+        );
     }
 }
