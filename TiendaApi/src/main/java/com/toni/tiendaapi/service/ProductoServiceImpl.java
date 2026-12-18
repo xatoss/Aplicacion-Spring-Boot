@@ -59,6 +59,17 @@ public class ProductoServiceImpl implements ProductoService {
 
     }
 
+    @CachePut(key = "#id")
+    @Override
+    public Producto actualizarStock(Long id, Integer variacion) {
+
+        Producto producto = findById(id);
+        producto.setStock(producto.getStock() + variacion);
+        productoRepository.save(producto);
+
+        return producto;
+    }
+
 
     @Override
     @CachePut(key = "#result.id")

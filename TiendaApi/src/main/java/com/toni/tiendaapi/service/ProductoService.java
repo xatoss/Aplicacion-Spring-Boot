@@ -19,4 +19,5 @@ public interface ProductoService {
 
     Page<Producto> findAll(Optional<String> marca, Optional<String> categoria, Optional<Double> precioMax, Pageable pageable);
 
+    Producto actualizarStock(Long id, Integer variacion);
 }
